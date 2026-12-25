@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📌 手写烦恼撕碎便签 | 解压驿站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", system-ui, sans-serif;
+        }
+        /* 温馨奶油暖杏渐变背景 */
+        body {
+            background: linear-gradient(135deg, #FFF6E8 0%, #FFE5D9 48%, #FFD4C4 100%);
+            min-height: 100vh;
+            padding: 40px 16px;
+            position: relative;
+            overflow-x: hidden;
+            color: #5A3E2B;
+        }
+        body::before {
+            content: "☁️";
+            position: fixed;
+            top: 10%;
+            left: 5%;
+            font-size: 80px;
+            opacity: 0.18;
+            z-index: -1;
+            pointer-events: none;
+            animation: cloudFloat 12s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 8px rgba(255, 200, 150, 0.5));
+        }
+        body::after {
+            content: "☁️";
+            position: fixed;
+            bottom: 15%;
+            right: 8%;
+            font-size: 100px;
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+            animation: cloudFloat 15s ease-in-out infinite alternate-reverse;
+            filter: drop-shadow(0 0 8px rgba(255, 200, 150, 0.5));
+        }
+        @keyframes cloudFloat {
+            0% { transform: translateX(0px) translateY(0px); }
+            100% { transform: translateX(30px) translateY(-20px); }
+        }
+        .top-nav {
+            max-width: 900px;
+            margin: 0 auto 30px;
+        }
+        .back-home {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #6B3F2A;
+            font-weight: 500;
+            transition: 0.25s;
+        }
+        .back-home:hover {
+            background: #fff;
+            transform: translateX(-4px);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(180,130,90,0.12);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+        h2 {
+            color: #6B3F2A;
+            font-size: 26px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* 手写画布 */
+        .handwrite-canvas {
+            border: 1px solid #e8d2c0;
+            border-radius: 14px;
+            width: 100%;
+            height: 220px;
+            background: #fffbf5;
+            margin-bottom: 12px;
+            display: block;
+            cursor: crosshair;
+            background-image: linear-gradient(#e0ccbc 1px, transparent 1px);
+            background-size: 100% 30px;
+            background-position: 0 20px;
+            transform: translate3d(0,0,0);
+            touch-action: none;
+        }
+        .handwrite-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        /* 颜色选择容器 */
+        .color-group {
+            margin: 14px 0;
+        }
+        .color-group h4 {
+            color: #6B3F2A;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .color-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .color-dot:hover, .color-dot.active {
+            transform: scale(1.15);
+            border-color: #6B3F2A;
+        }
+        /* 便签底色方块 */
+        .note-bg-dot {
+            width: 40px;
+            height: 30px;
+            border-radius: 6px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .note-bg-dot:hover, .note-bg-dot.active {
+            transform: scale(1.1);
+            border-color: #6B3F2A;
+        }
+        /* 字号滑块 */
+        .size-wrap {
+            margin: 14px 0;
+        }
+        .size-wrap h4 {
+            color: #6B3F2A;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        #fontSizeSlider {
+            width: 100%;
+            padding: 0;
+            accent-color: #d49c78;
+        }
+        .btn {
+            background: linear-gradient(90deg, #d49c78, #e8b89a);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 8px rgba(212,156,120,0.25);
+        }
+        .btn:hover {
+            opacity: 0.92;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 5px 12px rgba(212,156,120,0.3);
+        }
+        .btn-del {
+            background: linear-gradient(90deg, #e89990, #f2b3ad);
+            box-shadow: 0 3px 8px rgba(232,153,144,0.25);
+        }
+        .btn-reset {
+            background: linear-gradient(90deg, #b8d4a8, #c8e0b8);
+            box-shadow: 0 3px 8px rgba(184,212,168,0.25);
+        }
+        .note-item {
+            padding: 12px;
+            border-radius: 10px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: 0.25s ease;
+            box-shadow: 0 2px 8px rgba(180,130,90,0.15);
+            position: relative;
+            overflow: visible;
+        }
+        .note-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(180,130,90,0.22);
+        }
+        /* 纸屑粒子动画 */
+        .paper-shred {
+            position: absolute;
+            width: 6px;
+            height: 12px;
+            border-radius: 1px;
+            pointer-events: none;
+            animation: shredFloat 1.2s ease-out forwards;
+        }
+        @keyframes shredFloat {
+            0% {
+                opacity: 1;
+                transform: translate(0,0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--endX), var(--endY)) rotate(var(--rotate)) scale(0.1);
+            }
+        }
+        .tip-text {
+            color:#8A6E5A;
+            font-size:14px;
+            margin-top:10px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="top-nav">
+    <a href="index.html" class="back-home">← 返回驿站首页</a>
+</div>
+<div class="container">
+    <div class="card">
+        <h2>📌 烦恼撕碎便签</h2>
+
+        <!-- 1.画笔墨水颜色选择 -->
+        <div class="color-group">
+            <h4>✒️ 书写墨水颜色</h4>
+            <div class="color-row">
+                <div class="color-dot active" style="background:#222222" onclick="setInk('#222',this)"></div>
+                <div class="color-dot" style="background:#c82423" onclick="setInk('#c82423',this)"></div>
+                <div class="color-dot" style="background:#2368c8" onclick="setInk('#2368c8',this)"></div>
+                <div class="color-dot" style="background:#239432" onclick="setInk('#239432',this)"></div>
+                <div class="color-dot" style="background:#9223c8" onclick="setInk('#9223c8',this)"></div>
+                <div class="color-dot" style="background:#c88123" onclick="setInk('#c88123',this)"></div>
+            </div>
+        </div>
+
+        <!-- 2.便签背景底色选择 -->
+        <div class="color-group">
+            <h4>📄 便签纸张底色</h4>
+            <div class="color-row">
+                <div class="note-bg-dot active" style="background:#fff9cc" onclick="setNoteBg('#fff9cc',this)"></div>
+                <div class="note-bg-dot" style="background:#ccf5ff" onclick="setNoteBg('#ccf5ff',this)"></div>
+                <div class="note-bg-dot" style="background:#d9ffd9" onclick="setNoteBg('#d9ffd9',this)"></div>
+                <div class="note-bg-dot" style="background:#ffd9e8" onclick="setNoteBg('#ffd9e8',this)"></div>
+                <div class="note-bg-dot" style="background:#e8e0ff" onclick="setNoteBg('#e8e0ff',this)"></div>
+            </div>
+        </div>
+
+        <!-- 3.手写字号粗细调节 -->
+        <div class="size-wrap">
+            <h4>🖌️ 笔迹粗细：<span id="sizeNum">4</span></h4>
+            <input type="range" min="2" max="8" value="4" id="fontSizeSlider" oninput="setLineWidth(this.value)">
+        </div>
+
+        <!-- 手写画布 -->
+        <canvas id="handwriteNoteCanvas" class="handwrite-canvas"></canvas>
+
+        <div class="handwrite-buttons">
+            <button class="btn" onclick="saveHandwriteNote()">生成烦恼便签</button>
+            <button class="btn" onclick="clearHandwriteCanvas()">重写</button>
+            <button class="btn btn-reset" onclick="clearAllNote()">清空所有便签</button>
+        </div>
+
+        <div id="noteBox"></div>
+        <p class="tip-text">自定义墨水、便签底色、笔迹粗细，点击便签撕碎，纸屑飘散模拟真实撕纸效果</p>
+    </div>
+</div>
+<script>
+// 全局自定义配置
+let inkColor = "#222222";
+let noteBgColor = "#fff9cc";
+let lineWidth = 4;
+
+// ========== 手写画布绘制逻辑（鼠标+触屏兼容，修复写不出） ==========
+const handwriteCanvas = document.getElementById('handwriteNoteCanvas');
+const handwriteCtx = handwriteCanvas.getContext('2d');
+let handwriteDrawing = false;
+
+// 初始化画布
+function initHandwriteCanvas() {
+    const rect = handwriteCanvas.getBoundingClientRect();
+    handwriteCanvas.width = rect.width;
+    handwriteCanvas.height = rect.height;
+    handwriteCtx.fillStyle = '#fffbf5';
+    handwriteCtx.fillRect(0, 0, handwriteCanvas.width, handwriteCanvas.height);
+    handwriteCtx.lineCap = 'round';
+    handwriteCtx.lineWidth = lineWidth;
+    handwriteCtx.strokeStyle = inkColor;
+}
+initHandwriteCanvas();
+window.addEventListener('resize', initHandwriteCanvas);
+
+// 修改墨水颜色
+function setInk(color, dom) {
+    inkColor = color;
+    handwriteCtx.strokeStyle = inkColor;
+    document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active'));
+    dom.classList.add('active');
+}
+// 修改便签底色
+function setNoteBg(color, dom) {
+    noteBgColor = color;
+    document.querySelectorAll('.note-bg-dot').forEach(d=>d.classList.remove('active'));
+    dom.classList.add('active');
+}
+// 修改笔迹粗细
+function setLineWidth(val) {
+    lineWidth = Number(val);
+    handwriteCtx.lineWidth = lineWidth;
+    document.getElementById('sizeNum').innerText = val;
+}
+
+// 鼠标绘制
+handwriteCanvas.addEventListener('mousedown', e => {
+    handwriteDrawing = true;
+    const rect = handwriteCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    handwriteCtx.beginPath();
+    handwriteCtx.moveTo(x, y);
+});
+handwriteCanvas.addEventListener('mousemove', e => {
+    if (!handwriteDrawing) return;
+    const rect = handwriteCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    handwriteCtx.lineTo(x, y);
+    handwriteCtx.stroke();
+});
+handwriteCanvas.addEventListener('mouseup', () => handwriteDrawing = false);
+handwriteCanvas.addEventListener('mouseleave', () => handwriteDrawing = false);
+
+// 手机触屏手写
+handwriteCanvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    handwriteDrawing = true;
+    const rect = handwriteCanvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
+    handwriteCtx.beginPath();
+    handwriteCtx.moveTo(x, y);
+});
+handwriteCanvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!handwriteDrawing) return;
+    const rect = handwriteCanvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
+    handwriteCtx.lineTo(x, y);
+    handwriteCtx.stroke();
+});
+handwriteCanvas.addEventListener('touchend', () => handwriteDrawing = false);
+
+// 清空手写画布
+function clearHandwriteCanvas() {
+    initHandwriteCanvas();
+}
+
+// 生成自定义样式便签
+function saveHandwriteNote() {
+    const noteBox = document.getElementById('noteBox');
+    const noteDiv = document.createElement('div');
+    noteDiv.className = 'note-item';
+    noteDiv.style.background = noteBgColor;
+
+    const img = document.createElement('img');
+    img.src = handwriteCanvas.toDataURL('image/png');
+    img.style.width = '100%';
+    img.style.height = 'auto';
+    img.style.borderRadius = '4px';
+
+    noteDiv.appendChild(img);
+    // 点击撕碎纸屑动画
+    noteDiv.onclick = function(e) {
+        createShredParticles(this, e);
+        setTimeout(()=> this.remove(), 1200);
+    };
+    noteBox.appendChild(noteDiv);
+    clearHandwriteCanvas();
+}
+
+// ========== 真实撕碎纸屑粒子动画 ==========
+function createShredParticles(noteDom, event) {
+    const rect = noteDom.getBoundingClientRect();
+    const centerX = event.clientX;
+    const centerY = event.clientY;
+    // 生成30片纸屑，匹配当前便签底色
+    for(let i = 0; i < 30; i++){
+        const shred = document.createElement('div');
+        shred.className = 'paper-shred';
+        shred.style.background = noteBgColor;
+        // 随机飘散参数
+        const randomX = (Math.random() - 0.5) * 320;
+        const randomY = (Math.random() - 0.3) * 350 + 180;
+        const randomRotate = Math.floor(Math.random() * 720 - 360);
+        shred.style.setProperty('--endX', `${randomX}px`);
+        shred.style.setProperty('--endY', `${randomY}px`);
+        shred.style.setProperty('--rotate', `${randomRotate}deg`);
+        shred.style.left = `${centerX}px`;
+        shred.style.top = `${centerY}px`;
+        document.body.appendChild(shred);
+        setTimeout(()=> shred.remove(), 1200);
+    }
+}
+
+// 清空全部便签
+function clearAllNote() {
+    document.getElementById('noteBox').innerHTML = '';
+}
+</script>
+</body>
+</html>

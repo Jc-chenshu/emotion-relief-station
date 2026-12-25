@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⛵ 情绪小船 | 解压驿站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #FFF6E8 0%, #FFE5D9 48%, #FFD4C4 100%);
+            min-height: 100vh;
+            padding: 40px 16px;
+            position: relative;
+            overflow-x: hidden;
+            color: #5A3E2B;
+        }
+        body::before {
+            content: "☁️";
+            position: fixed;
+            top: 10%;
+            left: 5%;
+            font-size: 80px;
+            opacity: 0.18;
+            z-index: -1;
+            pointer-events: none;
+            animation: cloudFloat 12s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 8px rgba(255, 200, 150, 0.5));
+        }
+        body::after {
+            content: "🌙";
+            position: fixed;
+            bottom: 18%;
+            right: 10%;
+            font-size: 64px;
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+        }
+        @keyframes cloudFloat {
+            0% { transform: translateX(0px) translateY(0px); }
+            100% { transform: translateX(30px) translateY(-20px); }
+        }
+        .top-nav {
+            max-width: 900px;
+            margin: 0 auto 30px;
+        }
+        .back-home {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #6B3F2A;
+            font-weight: 500;
+            transition: 0.25s;
+        }
+        .back-home:hover {
+            background: #fff;
+            transform: translateX(-4px);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(180,130,90,0.12);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+        h2 {
+            color: #6B3F2A;
+            font-size: 26px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e8d2c0;
+            border-radius: 14px;
+            margin-bottom: 8px;
+            font-size: 15px;
+            background: #fffbf5;
+            outline: none;
+            resize: vertical;
+            min-height: 120px;
+        }
+        textarea:focus {
+            border-color: #d49c78;
+            box-shadow: 0 0 0 3px rgba(212,156,120,0.15);
+        }
+        .tip-warn {
+            color: #c46060;
+            font-size:14px;
+            height:20px;
+            margin-bottom:12px;
+        }
+        .btn {
+            background: linear-gradient(90deg, #d49c78, #e8b89a);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 8px rgba(212,156,120,0.25);
+        }
+        .btn:hover {
+            opacity: 0.92;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 5px 12px rgba(212,156,120,0.3);
+        }
+        .btn-del {
+            background: linear-gradient(90deg, #e89990, #f2b3ad);
+            box-shadow: 0 3px 8px rgba(232,153,144,0.25);
+        }
+        .btn-del:hover {
+            box-shadow: 0 5px 12px rgba(232,153,144,0.35);
+        }
+        /* 新增拾取按钮样式 */
+        .btn-pick {
+            background: linear-gradient(90deg, #7cb8e8, #9fd0f2);
+            box-shadow: 0 3px 8px rgba(124,184,232,0.25);
+        }
+        .btn-pick:hover {
+            box-shadow: 0 5px 12px rgba(124,184,232,0.35);
+        }
+        /* 大海海面区域 */
+        .sea-box {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(180deg, #eaf6ff 0%, #d7ecff 100%);
+            border-radius: 18px;
+            margin: 18px 0;
+            overflow: hidden;
+            border: 1px solid #cde8ff;
+        }
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 80px;
+            bottom: 0;
+            left: -50%;
+            background: radial-gradient(ellipse at center, rgba(255,255,255,0.8) 0%, transparent 70%);
+            opacity: 0.35;
+            animation: waveMove 6s ease-in-out infinite;
+        }
+        .wave:nth-child(2) {
+            animation-delay: 2s;
+            opacity: 0.25;
+        }
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(25px); }
+            100% { transform: translateX(0); }
+        }
+        /* 海面小船通用样式 */
+        .boat-item {
+            position: absolute;
+            font-size: 42px;
+            transform: translateY(-50%);
+            animation: boatFloat 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+        .boat-item:hover {
+            transform: translateY(-50%) scale(1.15);
+        }
+        @keyframes boatFloat {
+            0% { transform: translateY(-50%) rotate(-2deg); }
+            50% { transform: translateY(-55%) rotate(2deg); }
+            100% { transform: translateY(-50%) rotate(-2deg); }
+        }
+        /* 小船投放飘远动画 */
+        @keyframes boatDriftAway {
+            0% {
+                left: 5%;
+                top: 75%;
+                font-size: 42px;
+                opacity: 1;
+            }
+            100% {
+                left: 90%;
+                top: 20%;
+                font-size: 12px;
+                opacity: 0.2;
+            }
+        }
+        .boat-drift {
+            animation: boatDriftAway 10s linear forwards, boatFloat 3s ease-in-out infinite;
+        }
+        /* 拾取文字弹窗 */
+        .boat-message {
+            position: absolute;
+            top: 30%;
+            left: 15%;
+            right: 15%;
+            background: rgba(255,255,255,0.96);
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: 0 4px 12px rgba(0,100,160,0.12);
+            line-height: 1.7;
+            color: #5A3E2B;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .boat-message.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .tip-text {
+            color:#8A6E5A;
+            font-size:14px;
+            margin-top:10px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="top-nav">
+    <a href="index.html" class="back-home">← 返回驿站首页</a>
+</div>
+<div class="container">
+    <div class="card">
+        <h2>⛵ 情绪小船</h2>
+        <textarea id="boatText" rows="4" placeholder="写下一句心情，投放后小船会慢慢飘向远方，点击【随机拾取小船】随机抽取他人留言..."></textarea>
+        <div class="tip-warn" id="warnTip"></div>
+        <div>
+            <button class="btn" onclick="sendBoat()">投放小船入海</button>
+            <button class="btn btn-pick" onclick="randomPickBoat()">随机拾取小船</button>
+            <button class="btn btn-del" onclick="clearAllBoats()">清空整片海面</button>
+        </div>
+
+        <div class="sea-box" id="seaWrap">
+            <div class="wave"></div>
+            <div class="wave"></div>
+            <div class="boat-message" id="boatMessage"></div>
+        </div>
+
+        <p class="tip-text">投放小船后它会慢慢飘向远方；点击随机拾取，随机捞取一条海面小船里的温柔留言。</p>
+    </div>
+</div>
+<script>
+const seaWrap = document.getElementById('seaWrap');
+const boatMessage = document.getElementById('boatMessage');
+const boatTextarea = document.getElementById('boatText');
+const warnTip = document.getElementById('warnTip');
+
+// 初始化渲染所有本地存储的小船（静态远处小船）
+function renderAllBoats() {
+    document.querySelectorAll('.boat-item').forEach(el => el.remove());
+    const boatList = JSON.parse(localStorage.getItem('boatData') || '[]');
+    boatList.forEach((item, index) => {
+        createStaticBoat(item.content, index);
+    });
+}
+
+// 创建远处静态小船（历史投放完成飘远后的船）
+function createStaticBoat(text, idx) {
+    const boat = document.createElement('div');
+    boat.className = 'boat-item';
+    boat.innerText = '⛵';
+    // 远处分散随机位置，尺寸缩小模拟远
+    const leftPos = 15 + (idx * 19) % 78;
+    const topPos = 22 + (idx * 25) % 52;
+    boat.style.left = `${leftPos}%`;
+    boat.style.top = `${topPos}%`;
+    boat.style.fontSize = `${20 + (idx % 18)}px`;
+    boat.style.opacity = 0.3 + (idx % 5) / 10;
+    boat.style.animationDelay = `${idx * 0.4}s`;
+    // 点击小船弹出留言
+    boat.onclick = () => {
+        boatMessage.innerText = `🌊 这艘飘远小船的留言：\n${text}`;
+        boatMessage.classList.add('show');
+    };
+    seaWrap.appendChild(boat);
+}
+
+// 投放新小船：从近处缓慢飘向远方动画
+function createDriftBoat(text, idx) {
+    const boat = document.createElement('div');
+    boat.className = 'boat-item boat-drift';
+    boat.innerText = '⛵';
+    boat.style.animationDelay = `${idx * 0.2}s`;
+    seaWrap.appendChild(boat);
+    // 飘完10秒后重新渲染静态小船，移除飘移动画船
+    setTimeout(() => {
+        boat.remove();
+        renderAllBoats();
+    }, 10000);
+}
+
+// 隐藏留言弹窗
+function hideMessage() {
+    boatMessage.classList.remove('show');
+}
+// 点击海面空白处关闭弹窗
+seaWrap.addEventListener('click', (e) => {
+    if (e.target === seaWrap || e.target.classList.contains('wave')) hideMessage();
+});
+
+// 投放新小船
+function sendBoat() {
+    const content = boatTextarea.value.trim();
+    warnTip.innerText = "";
+    if (!content) {
+        warnTip.innerText = "请先写下心情再投放小船";
+        return;
+    }
+    // 存入本地存储
+    let boatList = JSON.parse(localStorage.getItem('boatData') || '[]');
+    boatList.push({ id: Date.now(), content });
+    localStorage.setItem('boatData', JSON.stringify(boatList));
+    // 创建带飘远动画的小船
+    createDriftBoat(content, boatList.length - 1);
+    boatTextarea.value = '';
+    warnTip.innerText = "小船已入海，正慢慢飘向远方～";
+}
+
+// 随机拾取小船功能
+function randomPickBoat() {
+    const boatList = JSON.parse(localStorage.getItem('boatData') || '[]');
+    if (boatList.length === 0) {
+        warnTip.innerText = "海面还没有小船，先投放一条心情吧";
+        hideMessage();
+        return;
+    }
+    // 随机取一条数据
+    const randomIndex = Math.floor(Math.random() * boatList.length);
+    const randomMsg = boatList[randomIndex].content;
+    boatMessage.innerText = `🎣 随机捞到一艘小船：\n${randomMsg}`;
+    boatMessage.classList.add('show');
+    warnTip.innerText = `成功拾取第${randomIndex + 1}艘小船的留言`;
+}
+
+// 清空所有小船
+function clearAllBoats() {
+    localStorage.removeItem('boatData');
+    renderAllBoats();
+    hideMessage();
+    warnTip.innerText = "海面已清空，所有小船全部消失";
+}
+
+// 页面加载立刻渲染全部已保存小船
+window.onload = renderAllBoats;
+</script>
+</body>
+</html>

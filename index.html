@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>🍃轻情绪解压驿站 | 首页导航</title>
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+				font-family: "Microsoft YaHei", system-ui, sans-serif;
+			}
+
+			body {
+				background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 100%);
+				min-height: 100vh;
+				padding: 40px 16px;
+				position: relative;
+				overflow-x: hidden;
+			}
+
+			body::before {
+				content: "☁️";
+				position: fixed;
+				top: 10%;
+				left: 5%;
+				font-size: 80px;
+				opacity: 0.15;
+				z-index: -1;
+				pointer-events: none;
+				animation: cloudFloat 12s ease-in-out infinite alternate;
+			}
+
+			body::after {
+				content: "☁️";
+				position: fixed;
+				bottom: 15%;
+				right: 8%;
+				font-size: 100px;
+				opacity: 0.12;
+				z-index: -1;
+				pointer-events: none;
+				animation: cloudFloat 15s ease-in-out infinite alternate-reverse;
+			}
+
+			@keyframes cloudFloat {
+				0% {
+					transform: translateX(0px) translateY(0px);
+				}
+
+				100% {
+					transform: translateX(30px) translateY(-20px);
+				}
+			}
+
+			.container {
+				max-width: 1000px;
+				margin: 0 auto;
+			}
+
+			.header {
+				text-align: center;
+				margin-bottom: 50px;
+				animation: fadeDown 0.8s ease;
+			}
+
+			@keyframes fadeDown {
+				from {
+					opacity: 0;
+					transform: translateY(-20px);
+				}
+
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			h1 {
+				font-size: 40px;
+				color: #426ea0;
+				margin-bottom: 14px;
+				letter-spacing: 2px;
+			}
+
+			.sub-title {
+				color: #668cad;
+				font-size: 17px;
+				letter-spacing: 1px;
+				margin-bottom: 12px;
+			}
+
+			.quote-box {
+				color: #7899bb;
+				font-style: italic;
+				font-size: 16px;
+				height: 24px;
+			}
+
+			.nav-grid {
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 30px;
+			}
+
+			@media (max-width:768px) {
+				.nav-grid {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			.nav-card {
+				background: rgba(255, 255, 255, 0.85);
+				backdrop-filter: blur(8px);
+				border-radius: 22px;
+				padding: 35px 26px;
+				text-align: center;
+				box-shadow: 0 8px 24px rgba(100, 160, 220, 0.12);
+				transition: all 0.3s ease;
+				animation: fadeUp 1s ease;
+				border: 1px solid rgba(255, 255, 255, 0.6);
+				cursor: pointer;
+				text-decoration: none;
+			}
+
+			@keyframes fadeUp {
+				from {
+					opacity: 0;
+					transform: translateY(30px);
+				}
+
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			.nav-card:hover {
+				transform: translateY(-8px);
+				box-shadow: 0 14px 32px rgba(100, 160, 220, 0.22);
+			}
+
+			.nav-card h3 {
+				font-size: 24px;
+				color: #487aa8;
+				margin: 12px 0;
+			}
+
+			.nav-card p {
+				color: #889fb8;
+				font-size: 15px;
+				line-height: 1.6;
+			}
+
+			.nav-icon {
+				font-size: 50px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<div class="header">
+				<h1>🍃 轻情绪解压驿站</h1>
+				<p class="sub-title">选择功能，开启治愈时光</p>
+				<div class="quote-box" id="quote"></div>
+			</div>
+			<div class="nav-grid">
+				<a href="tree.html" class="nav-card">
+					<div class="nav-icon">📝</div>
+					<h3>匿名情绪树洞</h3>
+					<p>匿名写下心事，本地保存所有情绪</p>
+				</a>
+				<a href="bottle.html" class="nav-card">
+					<div class="nav-icon">🍾</div>
+					<h3>情绪小船</h3>
+					<p>投放心情，随机拾取陌生人温柔</p>
+				</a>
+				<a href="sound.html" class="nav-card">
+					<div class="nav-icon">🌧️</div>
+					<h3>白噪音静心</h3>
+					<p>雨声/海浪音效 + 5分钟静心计时器</p>
+				</a>
+				<a href="draw.html" class="nav-card">
+					<div class="nav-icon">🎨</div>
+					<h3>随心涂鸦画板</h3>
+					<p>多色画笔自由涂抹，释放压抑情绪</p>
+				</a>
+				<a href="note.html" class="nav-card" style="grid-column: 1 / -1;">
+					<div class="nav-icon">📌</div>
+					<h3>手写烦恼撕碎便签</h3>
+					<p>手写绘制烦恼，点击便签模拟撕碎抛开烦心事</p>
+				</a>
+			</div>
+		</div>
+		<script>
+			const quotes = [
+				"允许自己偶尔疲惫，不必时刻坚强",
+				"压力只是暂时的，你远比想象更强大",
+				"慢慢来，所有糟糕都会慢慢消散",
+				"不用和别人比，安稳做好自己就很好",
+				"放过自己，烦恼不值得消耗你的情绪"
+			];
+			const quoteDom = document.getElementById('quote');
+			let quoteIndex = 0;
+
+			function updateQuote() {
+				quoteDom.innerText = `"${quotes[quoteIndex]}"`;
+				quoteIndex = (quoteIndex + 1) % quotes.length;
+			}
+			updateQuote();
+			setInterval(updateQuote, 6000);
+		</script>
+	</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 随心涂鸦画板 | 解压驿站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 100%);
+            min-height: 100vh;
+            padding: 40px 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "☁️";
+            position: fixed;
+            top: 10%;
+            left: 5%;
+            font-size: 80px;
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+            animation: cloudFloat 12s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: "☁️";
+            position: fixed;
+            bottom: 15%;
+            right: 8%;
+            font-size: 100px;
+            opacity: 0.12;
+            z-index: -1;
+            pointer-events: none;
+            animation: cloudFloat 15s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes cloudFloat {
+            0% { transform: translateX(0px) translateY(0px); }
+            100% { transform: translateX(30px) translateY(-20px); }
+        }
+        .top-nav {
+            max-width: 900px;
+            margin: 0 auto 30px;
+        }
+        .back-home {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #487aa8;
+            font-weight: 500;
+            transition: 0.25s;
+        }
+        .back-home:hover {
+            background: #fff;
+            transform: translateX(-4px);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(100,160,220,0.12);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        h2 {
+            color: #487aa8;
+            font-size: 26px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .color-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .color {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+        .color:hover {transform: scale(1.15);}
+        .color.active {border-color:#333; transform: scale(1.15);}
+        canvas {
+            border: 1px solid #c6def0;
+            border-radius: 14px;
+            width: 100%;
+            height: 320px;
+            background: #fafcfe;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .btn {
+            background: linear-gradient(90deg, #639cd9, #74a9e3);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s ease;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 8px rgba(99,156,217,0.25);
+        }
+        .btn:hover {
+            opacity: 0.92;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 5px 12px rgba(99,156,217,0.3);
+        }
+        .tip-text {
+            color:#889fb8;
+            font-size:14px;
+            margin-top:10px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="top-nav">
+    <a href="index.html" class="back-home">← 返回驿站首页</a>
+</div>
+<div class="container">
+    <div class="card">
+        <h2>🎨 随心涂鸦画板</h2>
+        <div class="color-box">
+            <div class="color active" style="background:#639cd9" onclick="setBrush('#639cd9',this)"></div>
+            <div class="color" style="background:#f08c8c" onclick="setBrush('#f08c8c',this)"></div>
+            <div class="color" style="background:#7cc889" onclick="setBrush('#7cc889',this)"></div>
+            <div class="color" style="background:#e6b86c" onclick="setBrush('#e6b86c',this)"></div>
+            <div class="color" style="background:#b48cd9" onclick="setBrush('#b48cd9',this)"></div>
+            <div class="color" style="background:#333333" onclick="setBrush('#333333',this)"></div>
+        </div>
+        <canvas id="drawCanvas"></canvas>
+        <button class="btn" onclick="clearCanvas()">一键清空画布</button>
+        <p class="tip-text">随意涂抹画画，把压抑情绪全部释放出来</p>
+    </div>
+</div>
+<script>
+const canvas = document.getElementById('drawCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+    let rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+let drawFlag = false;
+let brushColor = '#639cd9';
+function setBrush(color, dom) {
+    brushColor = color;
+    document.querySelectorAll('.color').forEach(c=>c.classList.remove('active'));
+    dom.classList.add('active');
+}
+canvas.addEventListener('mousedown', e=>{
+    drawFlag = true;
+    let rect = canvas.getBoundingClientRect();
+    ctx.beginPath();
+    ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+})
+canvas.addEventListener('mouseup', ()=> drawFlag = false);
+canvas.addEventListener('mouseleave', ()=> drawFlag = false);
+canvas.addEventListener('mousemove', e=>{
+    if(!drawFlag) return;
+    let rect = canvas.getBoundingClientRect();
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = brushColor;
+    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.stroke();
+})
+function clearCanvas() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+</script>
+</body>
+</html>

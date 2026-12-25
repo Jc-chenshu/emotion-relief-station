@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌧️ 治愈白噪音静心 | 解压驿站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 100%);
+            min-height: 100vh;
+            padding: 40px 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "☁️";
+            position: fixed;
+            top: 10%;
+            left: 5%;
+            font-size: 80px;
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+            animation: cloudFloat 12s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: "☁️";
+            position: fixed;
+            bottom: 15%;
+            right: 8%;
+            font-size: 100px;
+            opacity: 0.12;
+            z-index: -1;
+            pointer-events: none;
+            animation: cloudFloat 15s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes cloudFloat {
+            0% { transform: translateX(0px) translateY(0px); }
+            100% { transform: translateX(30px) translateY(-20px); }
+        }
+        .top-nav {
+            max-width: 900px;
+            margin: 0 auto 30px;
+        }
+        .back-home {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #487aa8;
+            font-weight: 500;
+            transition: 0.25s;
+        }
+        .back-home:hover {
+            background: #fff;
+            transform: translateX(-4px);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(100,160,220,0.12);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        h2 {
+            color: #487aa8;
+            font-size: 26px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn {
+            background: linear-gradient(90deg, #639cd9, #74a9e3);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 8px rgba(99,156,217,0.25);
+        }
+        .btn:hover {
+            opacity: 0.92;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 5px 12px rgba(99,156,217,0.3);
+        }
+        .btn-del {
+            background: linear-gradient(90deg, #f09393, #f7a8a8);
+            box-shadow: 0 3px 8px rgba(240,147,147,0.25);
+        }
+        .timer-box {
+            text-align: center;
+            font-size: 42px;
+            color: #426ea0;
+            margin:20px 0;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 4px rgba(66,110,160,0.1);
+        }
+        .tip-text {
+            color:#889fb8;
+            font-size:14px;
+            margin-top:10px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="top-nav">
+    <a href="index.html" class="back-home">← 返回驿站首页</a>
+</div>
+<div class="container">
+    <div class="card">
+        <h2>🌧️ 治愈白噪音放松</h2>
+        <p style="margin-bottom:15px">点击按钮生成环境音，搭配定时静心放空思绪</p>
+        <div>
+            <button class="btn" onclick="playSound('rain')">雨声</button>
+            <button class="btn" onclick="playSound('forest')">森林</button>
+            <button class="btn" onclick="playSound('sea')">海浪</button>
+            <button class="btn" onclick="stopAllSound()">停止音效</button>
+        </div>
+        <div class="timer-box" id="timer">05:00</div>
+        <div>
+            <button class="btn" onclick="startTimer()">开始5分钟静心</button>
+            <button class="btn btn-del" onclick="stopTimer()">停止计时</button>
+        </div>
+        <p class="tip-text">闭上眼睛，跟着柔和白噪音放松身心</p>
+    </div>
+</div>
+<script>
+let audioCtx = null;
+let noiseNode = null;
+let gainNode = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (!gainNode) {
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.06;
+        gainNode.connect(audioCtx.destination);
+    }
+}
+
+function playSound(type) {
+    initAudio();
+    
+    // 如果音频上下文被挂起，尝试恢复
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+    }
+    
+    // 停止并清除之前的声音
+    stopAllSound();
+
+    // 创建新的噪音源
+    const bufferSize = audioCtx.sampleRate * 2;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+    noiseNode = audioCtx.createBufferSource();
+    noiseNode.buffer = buffer;
+    noiseNode.loop = true;
+
+    // 创建滤波器
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    switch(type) {
+        case "rain": filter.frequency.value = 900; break;
+        case "forest": filter.frequency.value = 1800; break;
+        case "sea": filter.frequency.value = 450; break;
+        case "wind": filter.frequency.value = 1200; break;
+    }
+
+    // 连接并播放
+    noiseNode.connect(filter);
+    filter.connect(gainNode);
+    noiseNode.start(0); // 立即播放
+}
+
+function stopAllSound() {
+    if (noiseNode) {
+        noiseNode.stop();
+        noiseNode.disconnect();
+        noiseNode = null;
+    }
+}
+
+let timerInterval = null;
+let timeLeft = 300;
+const timerDom = document.getElementById('timer');
+
+function formatTime(s) {
+    let m = Math.floor(s / 60);
+    let sec = s % 60;
+    return String(m).padStart(2,'0') + ":" + String(sec).padStart(2,'0');
+}
+
+function updateTimer() {
+    timerDom.innerText = formatTime(timeLeft);
+}
+updateTimer();
+
+function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(()=>{
+        timeLeft--;
+        updateTimer();
+        if(timeLeft <= 0) {
+            stopTimer();
+            stopAllSound();
+            alert("静心5分钟结束，愿你内心平和～");
+        }
+    },1000)
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 300;
+    updateTimer();
+}
+</script>
+</body>
+</html>
